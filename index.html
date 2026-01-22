@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>মাসিক বাজারের তালিকা</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+<header>
+  <h1>📋 মাসিক বাজারের তালিকা</h1>
+</header>
+
+<!-- ================= HOME PAGE ================= -->
+<section id="homePage">
+
+  <div class="action-grid">
+    <button class="action-card history" id="historyBtn">
+      📜<br><br>কেনাকাটার ইতিহাস
+    </button>
+
+    <button class="action-card voice" id="voiceBtn">
+      🎙<br><br>মুখে বলুন
+    </button>
+
+    <button class="action-card add" id="addItemBtn">
+      ➕<br><br>নতুন জিনিস যোগ
+    </button>
+
+    <button class="action-card master" id="loadMaster">
+      📦<br><br>মাস্টার তালিকা আনুন
+    </button>
+  </div>
+
+  <section id="itemList"></section>
+
+  <button id="generatePdfBtn">📄 তালিকা নিশ্চিত করুন</button>
+  <button id="manageMaster">⚙️ মাস্টার তালিকা ম্যানেজ করুন</button>
+
+  <!-- ===== PDF PREVIEW MODAL ===== -->
+  <div id="pdfPreviewModal" class="modal hidden">
+    <div class="modal-content">
+      <h2>📄 তালিকা প্রিভিউ</h2>
+      <p id="previewDate"></p>
+
+      <table border="1" cellspacing="0" cellpadding="6" width="100%">
+        <thead>
+          <tr>
+            <th>ক্রম</th>
+            <th>পণ্যের নাম</th>
+            <th>পরিমাণ</th>
+            <th>দাম (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="previewTable"></tbody>
+      </table>
+
+    
+      <button id="saveImageBtn">🖼️ ছবি হিসেবে Save / Share করুন</button>
+
+    <button id="cancelPreview">❌ ফিরে যান</button>
+
+    </div>
+  </div>
+
+</section>
+<!-- ================= END HOME PAGE ================= -->
+
+<!-- ================= HISTORY PAGE ================= -->
+<section id="historyPage" class="hidden">
+  <h2>📜 কেনাকাটার ইতিহাস</h2>
+  <p>তুলনার জন্য ২ থেকে ৬ মাস নির্বাচন করুন</p>
+
+  <div id="historyCards"></div>
+
+  <button id="compareBtn">📊 তুলনা করুন</button>
+  <button id="backToHome">⬅ ফিরে যান</button>
+</section>
+
+<!-- ================= MASTER LIST PAGE ================= -->
+<section id="masterPage" class="hidden">
+  <h2>📦 মাস্টার তালিকা</h2>
+
+  <div id="masterItems"></div>
+
+  <input id="masterInput" placeholder="নতুন জিনিস লিখুন" />
+  <button id="addToMaster">➕ যোগ করুন</button>
+
+  <button id="backFromMaster">⬅ ফিরে যান</button>
+</section>
+
+<!-- ================= HISTORY DETAIL PAGE ================= -->
+<section id="historyDetailPage" class="hidden">
+  <h2 id="historyDetailDate"></h2>
+
+  <table id="historyDetailTable">
+    <thead>
+      <tr>
+        <th>ক্রম</th>
+        <th>পণ্যের নাম</th>
+        <th>পরিমাণ</th>
+        <th>দাম</th>
+      </tr>
+    </thead>
+    <tbody id="historyDetailBody"></tbody>
+  </table>
+  <br>
+  <button id="backToHistory">⬅ ইতিহাসে ফিরে যান</button>
+</section>
+
+
+<!-- ================= COMPARISON PAGE ================= -->
+<section id="comparisonPage" class="hidden">
+  <h2>📊 মাসভিত্তিক তুলনা</h2>
+  <div id="comparisonContent"></div>
+  <button id="backFromComparison">⬅ ফিরে যান</button>
+</section>
+
+<!-- ================= ADD ITEM MODAL ================= -->
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+    <h2>➕ নতুন জিনিস</h2>
+
+    <label>পণ্যের নাম</label>
+    <div class="autocomplete-wrapper">
+      <input id="bnName" autocomplete="off" />
+      <div id="itemSuggestions" class="hidden"></div>
+    </div>
+
+    <label>পরিমাণ</label>
+<input type="number" id="qty" placeholder="পরিমাণ লিখুন" />
+
+    <label>Unit</label>
+    <select id="unit">
+      <option value="packet">packet</option>
+      <option value="kg">kg</option>
+      <option value="gram">gram</option>
+      <option value="chain">chain</option>
+    </select>
+      <br><br>
+    <button id="saveItem">যোগ করুন</button>
+    <button id="closeModal">বন্ধ করুন</button>
+  </div>
+</div>
+
+<!-- ================= DELETE HISTORY POPUP ================= -->
+<div id="deleteHistoryModal" class="modal hidden">
+  <div class="modal-content delete-box">
+    <h3>⚠️ ইতিহাস মুছে ফেলবেন?</h3>
+    <p>এই কাজটি ফিরিয়ে আনা যাবে না</p>
+
+    <div class="delete-actions">
+      <button id="cancelDelete">❌ বাতিল</button>
+      <button id="confirmDelete">🗑️ মুছে ফেলুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= SCRIPTS (CORRECT ORDER – DO NOT CHANGE) ================= -->
+
+<!-- 1️⃣ jsPDF core -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- 2️⃣ jsPDF autoTable plugin -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+<!-- 3️⃣ Bengali font (ONLY ONCE, BEFORE app.js) -->
+<script src="assets/NotoSansBengali-Regular.js"></script>
+
+<!-- html2canvas (for image generation) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<!-- 4️⃣ App logic (ONLY ONCE, LAST) -->
+<script src="app.js"></script>
+
+
+<!-- ===== A4 IMAGE RENDER (HIDDEN, SAFE) ===== -->
+<div id="a4ImagePage" style="
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 794px;
+  height: 1123px;
+  background: white;
+  padding: 40px;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+">
+  <h2 style="text-align:center;">📋 মাসিক বাজারের তালিকা</h2>
+  <p id="a4Date" style="text-align:center;"></p>
+
+  <table style="width:100%; border-collapse:collapse; margin-top:20px;">
+    <thead>
+      <tr>
+        <th style="border:1px solid #000;">ক্রম</th>
+        <th style="border:1px solid #000;">পণ্যের নাম</th>
+        <th style="border:1px solid #000;">পরিমাণ</th>
+        <th style="border:1px solid #000;">দাম</th>
+      </tr>
+    </thead>
+    <tbody id="a4TableBody"></tbody>
+  </table>
+</div>
+
+</body>
+</html>
